@@ -1,0 +1,304 @@
+{% extends 'base.html' %}
+
+{% block title %}EduPro LMS - Transform Your Learning Experience{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="hero-gradient"></div>
+    <div class="container position-relative">
+        <div class="row align-items-center min-vh-100">
+            <div class="col-lg-6 hero-content">
+                <div class="badge-wrapper mb-3">
+                    <span class="hero-badge">
+                        <i class="fas fa-sparkles me-2"></i>Trusted by 10,000+ learners worldwide
+                    </span>
+                </div>
+                <h1 class="hero-title">
+                    Master New Skills with
+                    <span class="text-gradient">Expert-Led</span> Courses
+                </h1>
+                <p class="hero-description">
+                    EduPro is a comprehensive learning management system designed for modern education. 
+                    Access interactive courses, track your progress, and earn recognized certificates 
+                    — all in one powerful platform.
+                </p>
+                <div class="hero-cta">
+                    <a href="{% url 'register' %}" class="btn btn-primary btn-lg me-3">
+                        <i class="fas fa-rocket me-2"></i>Start Learning Free
+                    </a>
+                    <a href="#how-it-works" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-play-circle me-2"></i>See How It Works
+                    </a>
+                </div>
+                <div class="hero-trust mt-5">
+                    <p class="trust-text">Trusted by leading organizations</p>
+                    <div class="trust-logos">
+                        <span class="trust-logo">Google</span>
+                        <span class="trust-logo">Microsoft</span>
+                        <span class="trust-logo">Amazon</span>
+                        <span class="trust-logo">Meta</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 hero-visual">
+                <div class="hero-image-wrapper">
+                    <div class="floating-card card-1">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Course Completed!</span>
+                    </div>
+                    <div class="floating-card card-2">
+                        <i class="fas fa-users"></i>
+                        <span>2.5k+ Students</span>
+                    </div>
+                    <div class="floating-card card-3">
+                        <i class="fas fa-star"></i>
+                        <span>4.9 Rating</span>
+                    </div>
+                    <div class="hero-illustration">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="stats-section">
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-item">
+                <div class="stat-number">10K+</div>
+                <div class="stat-label">Active Learners</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">500+</div>
+                <div class="stat-label">Expert Instructors</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">1,200+</div>
+                <div class="stat-label">Premium Courses</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">95%</div>
+                <div class="stat-label">Completion Rate</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- What is EduPro Section -->
+<section class="about-section" id="about">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <div class="about-content">
+                    <span class="section-badge">About EduPro</span>
+                    <h2 class="section-title">A Complete Learning Ecosystem for the Modern Era</h2>
+                    <p class="section-description">
+                        EduPro LMS is more than just a course platform. It's a comprehensive educational 
+                        infrastructure designed to bridge the gap between traditional learning and digital 
+                        transformation. Whether you're a student looking to upskill, an instructor wanting 
+                        to share knowledge, or an organization seeking to train employees — EduPro provides 
+                        the tools you need.
+                    </p>
+                    <ul class="about-features">
+                        <li><i class="fas fa-check"></i> Self-paced and instructor-led learning options</li>
+                        <li><i class="fas fa-check"></i> Real-time progress tracking and analytics</li>
+                        <li><i class="fas fa-check"></i> Industry-recognized certificates upon completion</li>
+                        <li><i class="fas fa-check"></i> Collaborative learning with peer discussions</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="about-visual">
+                    <div class="feature-showcase">
+                        <div class="showcase-item">
+                            <div class="showcase-icon">
+                                <i class="fas fa-video"></i>
+                            </div>
+                            <div class="showcase-content">
+                                <h5>HD Video Lessons</h5>
+                                <p>Crystal-clear video content</p>
+                            </div>
+                        </div>
+                        <div class="showcase-item">
+                            <div class="showcase-icon">
+                                <i class="fas fa-tasks"></i>
+                            </div>
+                            <div class="showcase-content">
+                                <h5>Interactive Quizzes</h5>
+                                <p>Test your knowledge</p>
+                            </div>
+                        </div>
+                        <div class="showcase-item">
+                            <div class="showcase-icon">
+                                <i class="fas fa-certificate"></i>
+                            </div>
+                            <div class="showcase-content">
+                                <h5>Verified Certificates</h5>
+                                <p>Showcase your achievements</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section id="features" class="features-section">
+    <div class="container">
+        <div class="section-header text-center">
+            <span class="section-badge">Features</span>
+            <h2 class="section-title">Everything You Need to Succeed</h2>
+            <p class="section-subtitle">Powerful features designed for effective learning and teaching</p>
+        </div>
+        <div class="features-grid">
+            {% for feature in features %}
+            <div class="feature-card">
+                <div class="feature-icon-wrapper">
+                    <i class="fas fa-{{ feature.icon }}"></i>
+                </div>
+                <h4 class="feature-title">{{ feature.title }}</h4>
+                <p class="feature-description">{{ feature.description }}</p>
+            </div>
+            {% endfor %}
+            <div class="feature-card">
+                <div class="feature-icon-wrapper">
+                    <i class="fas fa-mobile-alt"></i>
+                </div>
+                <h4 class="feature-title">Mobile Learning</h4>
+                <p class="feature-description">Learn on the go with our responsive mobile experience.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon-wrapper">
+                    <i class="fas fa-comments"></i>
+                </div>
+                <h4 class="feature-title">Community Support</h4>
+                <p class="feature-description">Connect with peers and instructors in discussion forums.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon-wrapper">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <h4 class="feature-title">AI-Powered Insights</h4>
+                <p class="feature-description">Personalized learning recommendations based on your progress.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon-wrapper">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h4 class="feature-title">Secure Platform</h4>
+                <p class="feature-description">Enterprise-grade security for your data and content.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- For Students & Instructors Section -->
+<section class="audience-section">
+    <div class="container">
+        <div class="section-header text-center">
+            <span class="section-badge">Who It's For</span>
+            <h2 class="section-title">Built for Learners and Educators</h2>
+        </div>
+        <div class="row">
+            <div class="col-lg-6">
+                <div class="audience-card student-card">
+                    <div class="audience-icon">
+                        <i class="fas fa-user-graduate"></i>
+                    </div>
+                    <h3>For Students</h3>
+                    <p>Accelerate your career with access to industry-relevant courses from top instructors.</p>
+                    <ul class="audience-benefits">
+                        <li><i class="fas fa-check-circle"></i> Unlimited access to 1,200+ courses</li>
+                        <li><i class="fas fa-check-circle"></i> Learn at your own pace</li>
+                        <li><i class="fas fa-check-circle"></i> Earn shareable certificates</li>
+                        <li><i class="fas fa-check-circle"></i> Connect with a global community</li>
+                    </ul>
+                    <a href="{% url 'register' %}" class="btn btn-primary">Join as Student</a>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="audience-card instructor-card">
+                    <div class="audience-icon">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                    </div>
+                    <h3>For Instructors</h3>
+                    <p>Share your expertise and build a sustainable income stream teaching what you love.</p>
+                    <ul class="audience-benefits">
+                        <li><i class="fas fa-check-circle"></i> Easy course creation tools</li>
+                        <li><i class="fas fa-check-circle"></i> Reach thousands of students</li>
+                        <li><i class="fas fa-check-circle"></i> Detailed analytics dashboard</li>
+                        <li><i class="fas fa-check-circle"></i> Competitive revenue sharing</li>
+                    </ul>
+                    <a href="{% url 'register' %}" class="btn btn-outline-primary">Become Instructor</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="how-it-works-section" id="how-it-works">
+    <div class="container">
+        <div class="section-header text-center">
+            <span class="section-badge">How It Works</span>
+            <h2 class="section-title">Start Learning in 3 Simple Steps</h2>
+        </div>
+        <div class="steps-grid">
+            <div class="step-card">
+                <div class="step-number">01</div>
+                <div class="step-icon">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+                <h4>Create Account</h4>
+                <p>Sign up for free and set up your learning profile in under 2 minutes.</p>
+            </div>
+            <div class="step-arrow">
+                <i class="fas fa-arrow-right"></i>
+            </div>
+            <div class="step-card">
+                <div class="step-number">02</div>
+                <div class="step-icon">
+                    <i class="fas fa-search"></i>
+                </div>
+                <h4>Choose Course</h4>
+                <p>Browse our catalog and enroll in courses that match your goals.</p>
+            </div>
+            <div class="step-arrow">
+                <i class="fas fa-arrow-right"></i>
+            </div>
+            <div class="step-card">
+                <div class="step-number">03</div>
+                <div class="step-icon">
+                    <i class="fas fa-graduation-cap"></i>
+                </div>
+                <h4>Start Learning</h4>
+                <p>Access course content, complete assignments, and earn certificates.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section">
+    <div class="container">
+        <div class="cta-content">
+            <h2>Ready to Transform Your Learning Journey?</h2>
+            <p>Join thousands of learners who are already achieving their goals with EduPro.</p>
+            <div class="cta-buttons">
+                <a href="{% url 'register' %}" class="btn btn-light btn-lg">
+                    <i class="fas fa-rocket me-2"></i>Get Started Free
+                </a>
+                <a href="{% url 'login' %}" class="btn btn-outline-light btn-lg">
+                    <i class="fas fa-sign-in-alt me-2"></i>Already have an account?
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

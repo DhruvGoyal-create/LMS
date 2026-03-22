@@ -1,0 +1,37 @@
+# Web Framework & API
+Django>=4.2.0,<5.0
+djangorestframework>=3.14.0
+django-cors-headers>=4.0.0
+django-filter>=23.0
+drf-spectacular>=0.26.0
+
+# Database
+psycopg2-binary>=2.9.0
+
+# Task Queue & Caching
+celery>=5.3.0
+redis>=4.6.0
+
+# Authentication & Security
+PyJWT>=2.8.0
+djangorestframework-simplejwt>=5.3.0
+
+# File Handling & Storage
+Pillow>=10.0.0
+django-storages>=1.14.0
+boto3>=1.28.0
+
+# Server & Deployment
+gunicorn>=21.0.0
+whitenoise>=6.5.0
+
+# Environment Configuration
+python-dotenv>=1.0.0
+
+# AI/ML Dependencies
+openai>=1.0.0
+torch>=2.2.0
+scikit-learn>=1.4.0
+pandas>=2.2.0
+numpy>=1.26.0
+matplotlib>=3.8.0

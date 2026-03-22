@@ -1,0 +1,298 @@
+{% extends 'base.html' %}
+
+{% block title %}Explore Courses - EduPro LMS{% endblock %}
+
+{% block extra_css %}
+<style>
+    .explore-header {
+        background: linear-gradient(135deg, var(--primary-600) 0%, var(--primary-800) 100%);
+        color: white;
+        padding: 3rem 0;
+        margin-bottom: 2rem;
+    }
+    
+    .search-box {
+        position: relative;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+    
+    .search-box input {
+        width: 100%;
+        padding: 1rem 1.5rem 1rem 3rem;
+        border: none;
+        border-radius: var(--radius-full);
+        font-size: 1rem;
+        box-shadow: var(--shadow-lg);
+    }
+    
+    .search-box i {
+        position: absolute;
+        left: 1.25rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--gray-400);
+    }
+    
+    .filter-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        background: white;
+        border: 1px solid var(--gray-200);
+        border-radius: var(--radius-full);
+        font-size: 0.875rem;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    
+    .filter-chip:hover,
+    .filter-chip.active {
+        background: var(--primary-50);
+        border-color: var(--primary-500);
+        color: var(--primary-600);
+    }
+    
+    .course-grid-card {
+        background: white;
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        border: 1px solid var(--gray-200);
+        transition: all 0.3s;
+        height: 100%;
+    }
+    
+    .course-grid-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-xl);
+    }
+    
+    .course-grid-thumbnail {
+        height: 180px;
+        background: linear-gradient(135deg, var(--primary-100), var(--primary-200));
+        position: relative;
+    }
+    
+    .course-grid-thumbnail img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .course-badge {
+        position: absolute;
+        top: 1rem;
+        left: 1rem;
+        padding: 0.25rem 0.75rem;
+        background: rgba(255,255,255,0.95);
+        border-radius: var(--radius-full);
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+    
+    .course-grid-content {
+        padding: 1.25rem;
+    }
+    
+    .course-grid-title {
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        color: var(--gray-900);
+    }
+    
+    .course-grid-instructor {
+        color: var(--gray-500);
+        font-size: 0.875rem;
+        margin-bottom: 0.75rem;
+    }
+    
+    .course-grid-meta {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        color: var(--gray-500);
+        font-size: 0.875rem;
+        margin-bottom: 1rem;
+    }
+    
+    .course-grid-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 1rem;
+        border-top: 1px solid var(--gray-100);
+    }
+    
+    .course-rating {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+    
+    .course-rating i {
+        color: var(--warning);
+    }
+    
+    .course-price {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--gray-900);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="explore-header">
+    <div class="container text-center">
+        <h1 class="h2 mb-3">Explore Courses</h1>
+        <p class="mb-4 opacity-75">Discover your next learning adventure</p>
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" placeholder="Search for courses, skills, or instructors..." id="searchInput">
+        </div>
+    </div>
+</div>
+
+<div class="container py-4">
+    <!-- Filters -->
+    <div class="mb-4">
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <span class="text-muted me-2">Filter by:</span>
+            <button class="filter-chip active" data-filter="all">
+                <i class="fas fa-th-large"></i> All
+            </button>
+            {% for category in categories %}
+            <button class="filter-chip" data-filter="{{ category.slug }}">
+                {{ category.name }}
+            </button>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <!-- Featured Courses -->
+    {% if featured_courses %}
+    <section class="mb-5">
+        <h2 class="h4 mb-4">Featured Courses</h2>
+        <div class="row g-4">
+            {% for course in featured_courses %}
+            <div class="col-md-6 col-lg-4 col-xl-3">
+                <div class="course-grid-card">
+                    <a href="{% url 'dashboard:course-detail' course.slug %}" class="text-decoration-none">
+                        <div class="course-grid-thumbnail">
+                            {% if course.thumbnail %}
+                                <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}">
+                            {% else %}
+                                <div class="d-flex align-items-center justify-content-center h-100">
+                                    <i class="fas fa-book fa-3x text-white"></i>
+                                </div>
+                            {% endif %}
+                            {% if course.is_featured %}
+                            <span class="course-badge">
+                                <i class="fas fa-star text-warning"></i> Featured
+                            </span>
+                            {% endif %}
+                        </div>
+                        <div class="course-grid-content">
+                            <h5 class="course-grid-title">{{ course.title }}</h5>
+                            <p class="course-grid-instructor">{{ course.instructor.get_full_name }}</p>
+                            <div class="course-grid-meta">
+                                <span><i class="fas fa-signal me-1"></i> {{ course.level|title }}</span>
+                                <span><i class="fas fa-user-friends me-1"></i> {{ course.enrollment_count }}</span>
+                            </div>
+                            <div class="course-grid-footer">
+                                <div class="course-rating">
+                                    <i class="fas fa-star"></i>
+                                    <span class="fw-medium">{{ course.rating_average|default:"0.0" }}</span>
+                                    <span class="text-muted">({{ course.review_count }})</span>
+                                </div>
+                                <span class="course-price">${{ course.price }}</span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+    
+    <!-- Popular Courses -->
+    {% if popular_courses %}
+    <section>
+        <h2 class="h4 mb-4">Most Popular</h2>
+        <div class="row g-4">
+            {% for course in popular_courses %}
+            <div class="col-md-6 col-lg-4 col-xl-3">
+                <div class="course-grid-card">
+                    <a href="{% url 'dashboard:course-detail' course.slug %}" class="text-decoration-none">
+                        <div class="course-grid-thumbnail">
+                            {% if course.thumbnail %}
+                                <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}">
+                            {% else %}
+                                <div class="d-flex align-items-center justify-content-center h-100">
+                                    <i class="fas fa-book fa-3x text-white"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="course-grid-content">
+                            <h5 class="course-grid-title">{{ course.title }}</h5>
+                            <p class="course-grid-instructor">{{ course.instructor.get_full_name }}</p>
+                            <div class="course-grid-meta">
+                                <span><i class="fas fa-signal me-1"></i> {{ course.level|title }}</span>
+                                <span><i class="fas fa-user-friends me-1"></i> {{ course.enrollment_count }}</span>
+                            </div>
+                            <div class="course-grid-footer">
+                                <div class="course-rating">
+                                    <i class="fas fa-star"></i>
+                                    <span class="fw-medium">{{ course.rating_average|default:"0.0" }}</span>
+                                    <span class="text-muted">({{ course.review_count }})</span>
+                                </div>
+                                <span class="course-price">${{ course.price }}</span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Filter functionality
+    document.querySelectorAll('.filter-chip').forEach(chip => {
+        chip.addEventListener('click', function() {
+            document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+            this.classList.add('active');
+            
+            const filter = this.dataset.filter;
+            // TODO: Implement AJAX filtering
+            console.log('Filter by:', filter);
+        });
+    });
+    
+    // Search functionality
+    const searchInput = document.getElementById('searchInput');
+    let searchTimeout;
+    
+    searchInput.addEventListener('input', function() {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => {
+            const query = this.value;
+            if (query.length > 2) {
+                // TODO: Implement AJAX search
+                console.log('Search for:', query);
+            }
+        }, 500);
+    });
+</script>
+{% endblock %}

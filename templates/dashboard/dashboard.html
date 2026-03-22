@@ -1,0 +1,601 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - EduPro LMS{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-wrapper {
+        display: flex;
+        min-height: calc(100vh - 72px);
+    }
+    
+    .dashboard-sidebar {
+        width: 260px;
+        background: #fff;
+        border-right: 1px solid var(--gray-200);
+        position: fixed;
+        height: 100%;
+        overflow-y: auto;
+        z-index: 100;
+    }
+    
+    .dashboard-main {
+        flex: 1;
+        margin-left: 260px;
+        padding: 2rem;
+        background: var(--gray-50);
+        min-height: calc(100vh - 72px);
+    }
+    
+    .sidebar-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid var(--gray-200);
+    }
+    
+    .sidebar-user {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .sidebar-user-avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 600;
+    }
+    
+    .sidebar-user-info h6 {
+        margin: 0;
+        font-weight: 600;
+    }
+    
+    .sidebar-user-info small {
+        color: var(--gray-500);
+        text-transform: capitalize;
+    }
+    
+    .sidebar-nav {
+        padding: 1rem 0;
+    }
+    
+    .sidebar-nav-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.75rem 1.5rem;
+        color: var(--gray-600);
+        text-decoration: none;
+        transition: all 0.2s;
+        border-left: 3px solid transparent;
+    }
+    
+    .sidebar-nav-item:hover {
+        background: var(--gray-50);
+        color: var(--primary-600);
+    }
+    
+    .sidebar-nav-item.active {
+        background: var(--primary-50);
+        color: var(--primary-600);
+        border-left-color: var(--primary-600);
+    }
+    
+    .sidebar-nav-item i {
+        width: 20px;
+        text-align: center;
+    }
+    
+    .stat-card {
+        background: white;
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        border: 1px solid var(--gray-200);
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
+    
+    .stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: var(--radius-md);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1rem;
+    }
+    
+    .stat-icon.primary { background: var(--primary-50); color: var(--primary-600); }
+    .stat-icon.success { background: #d1fae5; color: var(--success); }
+    .stat-icon.warning { background: #fef3c7; color: var(--warning); }
+    .stat-icon.info { background: #dbeafe; color: var(--info); }
+    
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--gray-900);
+        margin: 0;
+    }
+    
+    .stat-label {
+        color: var(--gray-500);
+        font-size: 0.875rem;
+    }
+    
+    .course-card {
+        background: white;
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        border: 1px solid var(--gray-200);
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    
+    .course-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg);
+    }
+    
+    .course-thumbnail {
+        height: 160px;
+        background: linear-gradient(135deg, var(--primary-100), var(--primary-200));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+    }
+    
+    .course-thumbnail img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .course-progress {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: rgba(0,0,0,0.2);
+    }
+    
+    .course-progress-bar {
+        height: 100%;
+        background: var(--success);
+        transition: width 0.3s;
+    }
+    
+    .course-content {
+        padding: 1.25rem;
+    }
+    
+    .course-title {
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    
+    .course-meta {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        color: var(--gray-500);
+        font-size: 0.875rem;
+    }
+    
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+    
+    .section-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin: 0;
+    }
+    
+    @media (max-width: 991px) {
+        .dashboard-sidebar {
+            transform: translateX(-100%);
+            transition: transform 0.3s;
+        }
+        
+        .dashboard-sidebar.open {
+            transform: translateX(0);
+        }
+        
+        .dashboard-main {
+            margin-left: 0;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+    <!-- Sidebar -->
+    <aside class="dashboard-sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-user">
+                <div class="sidebar-user-avatar">
+                    {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+                </div>
+                <div class="sidebar-user-info">
+                    <h6>{{ user.get_full_name }}</h6>
+                    <small>{{ user.role }}</small>
+                </div>
+            </div>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="{% url 'dashboard:home' %}" class="sidebar-nav-item active">
+                <i class="fas fa-home"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="{% url 'dashboard:courses' %}" class="sidebar-nav-item">
+                <i class="fas fa-book"></i>
+                <span>My Courses</span>
+            </a>
+            <a href="{% url 'dashboard:explore' %}" class="sidebar-nav-item">
+                <i class="fas fa-compass"></i>
+                <span>Explore</span>
+            </a>
+            {% if user.is_instructor %}
+            <a href="#" class="sidebar-nav-item">
+                <i class="fas fa-plus-circle"></i>
+                <span>Create Course</span>
+            </a>
+            {% endif %}
+            <a href="{% url 'dashboard:profile' %}" class="sidebar-nav-item">
+                <i class="fas fa-user"></i>
+                <span>Profile</span>
+            </a>
+            <a href="{% url 'dashboard:settings' %}" class="sidebar-nav-item">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </a>
+        </nav>
+    </aside>
+    
+    <!-- Main Content -->
+    <main class="dashboard-main">
+        <!-- Page Header -->
+        <div class="mb-4">
+            <h1 class="h3 mb-1">Welcome back, {{ user.first_name }}!</h1>
+            <p class="text-muted">Here's what's happening with your learning journey.</p>
+        </div>
+        
+        {% if user.is_student %}
+        <!-- Student Dashboard -->
+        
+        <!-- Stats Row -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="stat-card">
+                    <div class="stat-icon primary">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    <h3 class="stat-value">{{ total_courses }}</h3>
+                    <p class="stat-label">Enrolled Courses</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="stat-card">
+                    <div class="stat-icon success">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <h3 class="stat-value">{{ completed_courses }}</h3>
+                    <p class="stat-label">Completed</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="stat-card">
+                    <div class="stat-icon warning">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <h3 class="stat-value">{{ in_progress_courses }}</h3>
+                    <p class="stat-label">In Progress</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="stat-card">
+                    <div class="stat-icon info">
+                        <i class="fas fa-certificate"></i>
+                    </div>
+                    <h3 class="stat-value">{{ completed_courses }}</h3>
+                    <p class="stat-label">Certificates</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Continue Learning -->
+        <div class="mb-4">
+            <div class="section-header">
+                <h2 class="section-title">Continue Learning</h2>
+                <a href="{% url 'dashboard:courses' %}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            
+            {% if enrollments %}
+            <div class="row g-4">
+                {% for enrollment in enrollments %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="course-card">
+                        <a href="{% url 'dashboard:course-detail' enrollment.course.slug %}" class="text-decoration-none">
+                            <div class="course-thumbnail">
+                                {% if enrollment.course.thumbnail %}
+                                    <img src="{{ enrollment.course.thumbnail.url }}" alt="{{ enrollment.course.title }}">
+                                {% else %}
+                                    <i class="fas fa-book fa-3x text-white"></i>
+                                {% endif %}
+                                <div class="course-progress">
+                                    <div class="course-progress-bar" style="width: {{ enrollment.progress_percentage }}%"></div>
+                                </div>
+                            </div>
+                            <div class="course-content">
+                                <h5 class="course-title text-dark">{{ enrollment.course.title }}</h5>
+                                <p class="text-muted small mb-2">{{ enrollment.course.instructor.get_full_name }}</p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="text-success small fw-medium">{{ enrollment.progress_percentage }}% complete</span>
+                                    <span class="badge bg-{% if enrollment.status == 'completed' %}success{% else %}primary{% endif %}">
+                                        {{ enrollment.status|title }}
+                                    </span>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-5 bg-white rounded-3">
+                <i class="fas fa-book-open fa-3x text-muted mb-3"></i>
+                <h5>No courses yet</h5>
+                <p class="text-muted">Start your learning journey by exploring our courses.</p>
+                <a href="{% url 'dashboard:explore' %}" class="btn btn-primary">Explore Courses</a>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Recommended Courses (AI-Powered) -->
+        {% if user.is_student %}
+        <div class="mb-4">
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title">Recommended for You</h2>
+                    <p class="text-muted mb-0">Personalized suggestions based on your learning</p>
+                </div>
+                <a href="{% url 'dashboard:explore' %}" class="btn btn-sm btn-outline-primary">Explore All</a>
+            </div>
+            
+            <div class="row g-4" id="recommended-courses">
+                <!-- Will be populated by JavaScript -->
+                <div class="col-12 text-center py-4">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading recommendations...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Recent Activity -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Recent Activity</h5>
+                <a href="#" class="text-decoration-none small">View All</a>
+            </div>
+            <div class="card-body">
+                {% if recent_activities %}
+                <div class="list-group list-group-flush">
+                    {% for activity in recent_activities %}
+                    <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-light rounded-circle p-2 me-3">
+                                <i class="fas fa-{% if activity.activity_type == 'course_enroll' %}book{% elif activity.activity_type == 'course_complete' %}check{% else %}circle{% endif %} text-primary"></i>
+                            </div>
+                            <div>
+                                <p class="mb-0">{{ activity.get_activity_type_display }}</p>
+                                {% if activity.description %}
+                                <small class="text-muted">{{ activity.description }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <small class="text-muted">{{ activity.created_at|timesince }} ago</small>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted text-center mb-0">No recent activity</p>
+                {% endif %}
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Dashboard JavaScript --}
+{% block extra_js %}
+<script>
+    // Load dashboard data via API
+    async function loadDashboardData() {
+        try {
+            const response = await api.request('/dashboard/');
+            
+            // Update stats
+            updateStats(response.stats);
+            
+            // Render recommended courses
+            renderRecommendedCourses(response.recommended_courses);
+            
+        } catch (error) {
+            console.error('Failed to load dashboard data:', error);
+        }
+    }
+    
+    function updateStats(stats) {
+        // Update stat cards with animation
+        if (stats.enrolled_courses !== undefined) {
+            animateValue('stat-enrolled', 0, stats.enrolled_courses, 1000);
+        }
+        if (stats.completed_courses !== undefined) {
+            animateValue('stat-completed', 0, stats.completed_courses, 1000);
+        }
+        if (stats.in_progress_courses !== undefined) {
+            animateValue('stat-in-progress', 0, stats.in_progress_courses, 1000);
+        }
+    }
+    
+    function renderRecommendedCourses(courses) {
+        const container = document.getElementById('recommended-courses');
+        
+        if (!courses || courses.length === 0) {
+            container.innerHTML = `
+                <div class="col-12 text-center py-4">
+                    <p class="text-muted">No recommendations available yet. Start learning to get personalized suggestions!</p>
+                </div>
+            `;
+            return;
+        }
+        
+        container.innerHTML = courses.map(course => `
+            <div class="col-md-6 col-lg-3">
+                <div class="course-card">
+                    <a href="/dashboard/courses/${course.slug}/" class="text-decoration-none">
+                        <div class="course-thumbnail">
+                            ${course.thumbnail 
+                                ? `<img src="${course.thumbnail}" alt="${course.title}">`
+                                : `<i class="fas fa-book fa-3x text-white"></i>`
+                            }
+                        </div>
+                        <div class="course-content">
+                            <h5 class="course-title text-dark">${course.title}</h5>
+                            <p class="text-muted small mb-2">${course.instructor_name}</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="badge bg-light text-dark">${course.category || 'General'}</span>
+                                <small class="text-success"><i class="fas fa-star me-1"></i>${course.rating || '0.0'}</small>
+                            </div>
+                            ${course.reason ? `<small class="text-primary d-block mt-2"><i class="fas fa-magic me-1"></i>${course.reason}</small>` : ''}
+                        </div>
+                    </a>
+                </div>
+            </div>
+        `).join('');
+    }
+    
+    function animateValue(id, start, end, duration) {
+        // Simple animation - in production, use a proper animation library
+        const element = document.getElementById(id);
+        if (element) {
+            element.textContent = end;
+        }
+    }
+    
+    // Load data when page loads
+    document.addEventListener('DOMContentLoaded', loadDashboardData);
+</script>
+{% endblock %}
+        
+        {% elif user.is_instructor %}
+        <!-- Instructor Dashboard -->
+        
+        <!-- Stats Row -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <div class="stat-icon primary">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    <h3 class="stat-value">{{ my_courses|length }}</h3>
+                    <p class="stat-label">Total Courses</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <div class="stat-icon success">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3 class="stat-value">{{ total_students }}</h3>
+                    <p class="stat-label">Total Students</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <div class="stat-icon info">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <h3 class="stat-value">$0</h3>
+                    <p class="stat-label">Total Revenue</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- My Courses -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">My Courses</h5>
+                <a href="{% url 'dashboard:courses' %}" class="btn btn-sm btn-primary">Manage Courses</a>
+            </div>
+            <div class="card-body p-0">
+                {% if my_courses %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="bg-light">
+                            <tr>
+                                <th>Course</th>
+                                <th>Status</th>
+                                <th>Students</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for course in my_courses %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-light rounded p-2 me-3">
+                                            <i class="fas fa-book text-primary"></i>
+                                        </div>
+                                        <span class="fw-medium">{{ course.title }}</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-{% if course.status == 'published' %}success{% elif course.status == 'draft' %}warning{% else %}secondary{% endif %}">
+                                        {{ course.status|title }}
+                                    </span>
+                                </td>
+                                <td>{{ course.enrollment_count }}</td>
+                                <td>
+                                    <a href="#" class="btn btn-sm btn-outline-primary">Edit</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-plus-circle fa-3x text-muted mb-3"></i>
+                    <h5>No courses yet</h5>
+                    <p class="text-muted">Create your first course to start teaching.</p>
+                    <a href="#" class="btn btn-primary">Create Course</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </main>
+</div>
+{% endblock %}

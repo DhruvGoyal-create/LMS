@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ course.title }} - LMS{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Course Header -->
+    <div class="row mb-4">
+        <div class="col-lg-8">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'dashboard:home' %}">Dashboard</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'dashboard:courses' %}">My Courses</a></li>
+                    <li class="breadcrumb-item active">{{ course.title }}</li>
+                </ol>
+            </nav>
+            <h1 class="mb-2">{{ course.title }}</h1>
+            <p class="text-muted">{{ course.short_description }}</p>
+            <div class="d-flex align-items-center mb-3">
+                {% if course.instructor.avatar %}
+                    <img src="{{ course.instructor.avatar.url }}" alt="" class="rounded-circle me-2" width="40" height="40">
+                {% else %}
+                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 40px; height: 40px;">
+                        <i class="fas fa-user"></i>
+                    </div>
+                {% endif %}
+                <div>
+                    <div class="fw-bold">{{ course.instructor.get_full_name }}</div>
+                    <small class="text-muted">Instructor</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            {% if course.thumbnail %}
+                <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}" class="img-fluid rounded shadow">
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="row">
+        <!-- Course Content -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Course Content</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="accordion" id="courseAccordion">
+                        {% for module in modules %}
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button {% if not forloop.first %}collapsed{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#module{{ module.id }}">
+                                    <div class="d-flex justify-content-between align-items-center w-100 me-3">
+                                        <span>{{ module.title }}</span>
+                                        <small class="text-muted">{{ module.lessons.count }} lessons</small>
+                                    </div>
+                                </button>
+                            </h2>
+                            <div id="module{{ module.id }}" class="accordion-collapse collapse {% if forloop.first %}show{% endif %}" data-bs-parent="#courseAccordion">
+                                <div class="accordion-body p-0">
+                                    <ul class="list-group list-group-flush">
+                                        {% for lesson in module.lessons.all %}
+                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                            <div class="d-flex align-items-center">
+                                                <i class="fas fa-{% if lesson.lesson_type == 'video' %}play-circle{% elif lesson.lesson_type == 'text' %}file-alt{% else %}question-circle{% endif %} text-primary me-3"></i>
+                                                <div>
+                                                    <div>{{ lesson.title }}</div>
+                                                    <small class="text-muted">{{ lesson.duration_minutes }} min</small>
+                                                </div>
+                                            </div>
+                                            {% if lesson.is_free_preview or enrollment %}
+                                                <button class="btn btn-sm btn-outline-primary">Start</button>
+                                            {% else %}
+                                                <i class="fas fa-lock text-muted"></i>
+                                            {% endif %}
+                                        </li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            {% if enrollment %}
+                <div class="card shadow-sm mb-4">
+                    <div class="card-body">
+                        <h6 class="mb-3">Your Progress</h6>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>{{ enrollment.progress_percentage }}% Complete</span>
+                            <span class="text-muted">{{ enrollment.get_status_display }}</span>
+                        </div>
+                        <div class="progress mb-3" style="height: 10px;">
+                            <div class="progress-bar bg-success" role="progressbar" style="width: {{ enrollment.progress_percentage }}%"></div>
+                        </div>
+                        <a href="#" class="btn btn-primary w-100">Continue Learning</a>
+                    </div>
+                </div>
+            {% else %}
+                <div class="card shadow-sm mb-4">
+                    <div class="card-body text-center">
+                        <h5 class="mb-3">Enroll in this Course</h5>
+                        {% if course.is_free %}
+                            <p class="text-success fw-bold">Free</p>
+                        {% else %}
+                            <p class="h4 text-primary">${{ course.price }}</p>
+                        {% endif %}
+                        <button class="btn btn-primary btn-lg w-100">Enroll Now</button>
+                    </div>
+                </div>
+            {% endif %}
+            
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h6 class="mb-0">Course Info</h6>
+                </div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span><i class="fas fa-signal me-2 text-muted"></i>Level</span>
+                        <span class="text-capitalize">{{ course.level }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span><i class="fas fa-clock me-2 text-muted"></i>Duration</span>
+                        <span>{{ course.duration_hours }} hours</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span><i class="fas fa-users me-2 text-muted"></i>Students</span>
+                        <span>{{ course.enrollment_count }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span><i class="fas fa-star me-2 text-muted"></i>Rating</span>
+                        <span>{{ course.rating_average }} ({{ course.rating_count }})</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,433 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Account - EduPro LMS{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                <div class="auth-card">
+                    <div class="auth-header">
+                        <div class="auth-logo">
+                            <i class="fas fa-user-plus"></i>
+                        </div>
+                        <h3>Create Account</h3>
+                        <p>Join thousands of learners worldwide</p>
+                    </div>
+                    
+                    <div class="auth-body">
+                        <form id="registerForm" novalidate>
+                            {% csrf_token %}
+                            
+                            <!-- Name Row -->
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="firstName" class="form-label">First Name</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light border-end-0">
+                                            <i class="fas fa-user text-muted"></i>
+                                        </span>
+                                        <input type="text" 
+                                               class="form-control border-start-0 ps-0" 
+                                               id="firstName" 
+                                               name="first_name" 
+                                               placeholder="John"
+                                               required
+                                               autocomplete="given-name">
+                                    </div>
+                                    <div class="invalid-feedback">First name is required.</div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="lastName" class="form-label">Last Name</label>
+                                    <input type="text" 
+                                           class="form-control" 
+                                           id="lastName" 
+                                           name="last_name" 
+                                           placeholder="Doe"
+                                           required
+                                           autocomplete="family-name">
+                                    <div class="invalid-feedback">Last name is required.</div>
+                                </div>
+                            </div>
+                            
+                            <!-- Username -->
+                            <div class="mb-3">
+                                <label for="username" class="form-label">Username</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0">
+                                        <i class="fas fa-at text-muted"></i>
+                                    </span>
+                                    <input type="text" 
+                                           class="form-control border-start-0 ps-0" 
+                                           id="username" 
+                                           name="username" 
+                                           placeholder="johndoe"
+                                           required
+                                           autocomplete="username">
+                                </div>
+                                <div class="invalid-feedback">Username is required.</div>
+                            </div>
+                            
+                            <!-- Email -->
+                            <div class="mb-3">
+                                <label for="email" class="form-label">Email Address</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0">
+                                        <i class="fas fa-envelope text-muted"></i>
+                                    </span>
+                                    <input type="email" 
+                                           class="form-control border-start-0 ps-0" 
+                                           id="email" 
+                                           name="email" 
+                                           placeholder="john@example.com"
+                                           required
+                                           autocomplete="email">
+                                </div>
+                                <div class="invalid-feedback">Please enter a valid email address.</div>
+                            </div>
+                            
+                            <!-- Role Selection -->
+                            <div class="mb-3">
+                                <label for="role" class="form-label">I want to</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0">
+                                        <i class="fas fa-user-tag text-muted"></i>
+                                    </span>
+                                    <select class="form-select border-start-0 ps-0" id="role" name="role" required>
+                                        <option value="" disabled selected>Select your role</option>
+                                        <option value="student">Learn (Student)</option>
+                                        <option value="instructor">Teach (Instructor)</option>
+                                    </select>
+                                </div>
+                                <div class="invalid-feedback">Please select a role.</div>
+                            </div>
+                            
+                            <!-- Password -->
+                            <div class="mb-3">
+                                <label for="password" class="form-label">Password</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0">
+                                        <i class="fas fa-lock text-muted"></i>
+                                    </span>
+                                    <input type="password" 
+                                           class="form-control border-start-0 ps-0" 
+                                           id="password" 
+                                           name="password" 
+                                           placeholder="Create a strong password"
+                                           required
+                                           autocomplete="new-password">
+                                    <button class="btn btn-outline-secondary border-start-0" 
+                                            type="button" 
+                                            id="togglePassword"
+                                            tabindex="-1">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                                <div class="invalid-feedback">Password is required.</div>
+                                
+                                <!-- Password Strength Indicator -->
+                                <div class="password-strength mt-2">
+                                    <div class="strength-bar">
+                                        <div class="strength-fill" id="strengthFill"></div>
+                                    </div>
+                                    <small class="strength-text" id="strengthText">Enter a password</small>
+                                </div>
+                                
+                                <!-- Password Requirements -->
+                                <div class="password-requirements mt-2">
+                                    <small class="text-muted d-block mb-1">Password must contain:</small>
+                                    <div class="requirement" id="req-length">
+                                        <i class="fas fa-circle text-muted" style="font-size: 6px; vertical-align: middle;"></i>
+                                        <small>At least 8 characters</small>
+                                    </div>
+                                    <div class="requirement" id="req-uppercase">
+                                        <i class="fas fa-circle text-muted" style="font-size: 6px; vertical-align: middle;"></i>
+                                        <small>One uppercase letter</small>
+                                    </div>
+                                    <div class="requirement" id="req-lowercase">
+                                        <i class="fas fa-circle text-muted" style="font-size: 6px; vertical-align: middle;"></i>
+                                        <small>One lowercase letter</small>
+                                    </div>
+                                    <div class="requirement" id="req-number">
+                                        <i class="fas fa-circle text-muted" style="font-size: 6px; vertical-align: middle;"></i>
+                                        <small>One number</small>
+                                    </div>
+                                    <div class="requirement" id="req-special">
+                                        <i class="fas fa-circle text-muted" style="font-size: 6px; vertical-align: middle;"></i>
+                                        <small>One special character (!@#$%^&*)</small>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Confirm Password -->
+                            <div class="mb-3">
+                                <label for="passwordConfirm" class="form-label">Confirm Password</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0">
+                                        <i class="fas fa-lock text-muted"></i>
+                                    </span>
+                                    <input type="password" 
+                                           class="form-control border-start-0 ps-0" 
+                                           id="passwordConfirm" 
+                                           name="password_confirm" 
+                                           placeholder="Confirm your password"
+                                           required
+                                           autocomplete="new-password">
+                                </div>
+                                <div class="invalid-feedback" id="passwordMatchError">Passwords do not match.</div>
+                            </div>
+                            
+                            <!-- Terms Checkbox -->
+                            <div class="mb-4">
+                                <div class="form-check">
+                                    <input type="checkbox" class="form-check-input" id="terms" required>
+                                    <label class="form-check-label" for="terms" style="font-size: 0.875rem;">
+                                        I agree to the <a href="#" style="color: var(--primary-600);">Terms of Service</a> 
+                                        and <a href="#" style="color: var(--primary-600);">Privacy Policy</a>
+                                    </label>
+                                    <div class="invalid-feedback">You must agree to the terms.</div>
+                                </div>
+                            </div>
+                            
+                            <!-- Submit Button -->
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+                                    <span class="btn-text">Create Account</span>
+                                    <span class="btn-loader d-none">
+                                        <i class="fas fa-spinner fa-spin me-2"></i>Creating account...
+                                    </span>
+                                </button>
+                            </div>
+                        </form>
+                        
+                        <div class="text-center mt-4">
+                            <p class="text-muted mb-3">Or sign up with</p>
+                            <div class="social-login">
+                                <button type="button" class="btn btn-outline-secondary w-100 mb-2">
+                                    <i class="fab fa-google me-2"></i>Continue with Google
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="auth-footer">
+                        <p>Already have an account? <a href="{% url 'login' %}">Sign in</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Toggle password visibility
+    document.getElementById('togglePassword').addEventListener('click', function() {
+        const passwordInput = document.getElementById('password');
+        const icon = this.querySelector('i');
+        
+        if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        } else {
+            passwordInput.type = 'password';
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
+    });
+    
+    // Password strength checker
+    const passwordInput = document.getElementById('password');
+    const strengthFill = document.getElementById('strengthFill');
+    const strengthText = document.getElementById('strengthText');
+    
+    const requirements = {
+        length: { regex: /.{8,}/, element: document.getElementById('req-length') },
+        uppercase: { regex: /[A-Z]/, element: document.getElementById('req-uppercase') },
+        lowercase: { regex: /[a-z]/, element: document.getElementById('req-lowercase') },
+        number: { regex: /[0-9]/, element: document.getElementById('req-number') },
+        special: { regex: /[!@#$%^&*(),.?":{}|<>]/, element: document.getElementById('req-special') }
+    };
+    
+    passwordInput.addEventListener('input', function() {
+        const password = this.value;
+        let strength = 0;
+        let validCount = 0;
+        
+        // Check each requirement
+        for (const [key, req] of Object.entries(requirements)) {
+            const isValid = req.regex.test(password);
+            const icon = req.element.querySelector('i');
+            
+            if (isValid) {
+                icon.classList.remove('fa-circle', 'text-muted');
+                icon.classList.add('fa-check', 'text-success');
+                validCount++;
+            } else {
+                icon.classList.remove('fa-check', 'text-success');
+                icon.classList.add('fa-circle', 'text-muted');
+            }
+        }
+        
+        // Calculate strength
+        if (password.length === 0) {
+            strength = 0;
+            strengthText.textContent = 'Enter a password';
+        } else if (validCount <= 2) {
+            strength = 1;
+            strengthFill.className = 'strength-fill weak';
+            strengthText.textContent = 'Weak password';
+            strengthText.style.color = 'var(--error)';
+        } else if (validCount <= 4) {
+            strength = 2;
+            strengthFill.className = 'strength-fill medium';
+            strengthText.textContent = 'Medium strength';
+            strengthText.style.color = 'var(--warning)';
+        } else {
+            strength = 3;
+            strengthFill.className = 'strength-fill strong';
+            strengthText.textContent = 'Strong password';
+            strengthText.style.color = 'var(--success)';
+        }
+    });
+    
+    // Form validation
+    document.getElementById('registerForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const form = this;
+        const submitBtn = document.getElementById('submitBtn');
+        const btnText = submitBtn.querySelector('.btn-text');
+        const btnLoader = submitBtn.querySelector('.btn-loader');
+        
+        // Check password match
+        const password = document.getElementById('password').value;
+        const passwordConfirm = document.getElementById('passwordConfirm').value;
+        const passwordMatchError = document.getElementById('passwordMatchError');
+        
+        if (password !== passwordConfirm) {
+            document.getElementById('passwordConfirm').classList.add('is-invalid');
+            passwordMatchError.style.display = 'block';
+            return;
+        } else {
+            document.getElementById('passwordConfirm').classList.remove('is-invalid');
+            passwordMatchError.style.display = 'none';
+        }
+        
+        // Check form validity
+        if (!form.checkValidity()) {
+            e.stopPropagation();
+            form.classList.add('was-validated');
+            return;
+        }
+        
+        // Show loading state
+        submitBtn.disabled = true;
+        btnText.classList.add('d-none');
+        btnLoader.classList.remove('d-none');
+        
+        const formData = {
+            email: document.getElementById('email').value,
+            username: document.getElementById('username').value,
+            first_name: document.getElementById('firstName').value,
+            last_name: document.getElementById('lastName').value,
+            role: document.getElementById('role').value,
+            password: password,
+            password_confirm: passwordConfirm
+        };
+        
+        try {
+            const response = await fetch('/api/auth/register/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                },
+                body: JSON.stringify(formData)
+            });
+            
+            const data = await response.json();
+            
+            if (response.ok) {
+                // Store tokens
+                localStorage.setItem('access_token', data.access);
+                localStorage.setItem('refresh_token', data.refresh);
+                
+                // Store user info if available
+                if (data.user) {
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                }
+                
+                // Show success message
+                showAlert('success', 'Account created successfully! Redirecting...');
+                
+                // Redirect to dashboard
+                setTimeout(() => {
+                    window.location.href = '/dashboard/';
+                }, 1000);
+            } else {
+                // Reset button
+                submitBtn.disabled = false;
+                btnText.classList.remove('d-none');
+                btnLoader.classList.add('d-none');
+                
+                // Format error messages
+                let errorMsg = 'Registration failed. Please check your information.';
+                if (data.email) errorMsg = data.email[0];
+                else if (data.username) errorMsg = data.username[0];
+                else if (data.password) errorMsg = data.password[0];
+                else if (data.detail) errorMsg = data.detail;
+                else if (data.non_field_errors) errorMsg = data.non_field_errors[0];
+                
+                showAlert('error', errorMsg);
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            submitBtn.disabled = false;
+            btnText.classList.remove('d-none');
+            btnLoader.classList.add('d-none');
+            showAlert('error', 'Network error. Please try again.');
+        }
+    });
+    
+    // Alert helper function
+    function showAlert(type, message) {
+        // Remove existing alerts
+        const existingAlert = document.querySelector('.alert-float');
+        if (existingAlert) existingAlert.remove();
+        
+        const alertDiv = document.createElement('div');
+        alertDiv.className = `alert alert-${type === 'error' ? 'danger' : 'success'} alert-float alert-dismissible fade show`;
+        alertDiv.style.cssText = 'position: fixed; top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+        alertDiv.innerHTML = `
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        document.body.appendChild(alertDiv);
+        
+        // Auto dismiss after 5 seconds
+        setTimeout(() => {
+            alertDiv.remove();
+        }, 5000);
+    }
+    
+    // Remove invalid state on input
+    document.querySelectorAll('.form-control, .form-select').forEach(input => {
+        input.addEventListener('input', function() {
+            this.classList.remove('is-invalid');
+        });
+    });
+    
+    // Check password match on input
+    document.getElementById('passwordConfirm').addEventListener('input', function() {
+        const password = document.getElementById('password').value;
+        if (this.value === password) {
+            this.classList.remove('is-invalid');
+            document.getElementById('passwordMatchError').style.display = 'none';
+        }
+    });
+</script>
+{% endblock %}
