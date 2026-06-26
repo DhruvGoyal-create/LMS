@@ -419,20 +419,178 @@
                     {% endfor %}
                 </div>
                 {% else %}
-                <p class="text-muted text-center mb-0">No recent activity</p>
+                <div class="text-center py-5 bg-white rounded-3">
+                    <i class="fas fa-book-open fa-3x text-muted mb-3"></i>
+                    <h5>No courses yet</h5>
+                    <p class="text-muted">Start your learning journey by exploring our courses.</p>
+                    <a href="{% url 'dashboard:explore' %}" class="btn btn-primary">Explore Courses</a>
+                </div>
                 {% endif %}
             </div>
+            
+            <!-- Recommended Courses (AI-Powered) -->
+            {% if user.is_student %}
+            <div class="mb-4">
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title">Recommended for You</h2>
+                        <p class="text-muted mb-0">Personalized suggestions based on your learning</p>
+                    </div>
+                    <a href="{% url 'dashboard:explore' %}" class="btn btn-sm btn-outline-primary">Explore All</a>
+                </div>
+                
+                <div class="row g-4" id="recommended-courses">
+                    <!-- Will be populated by JavaScript -->
+                    <div class="col-12 text-center py-4">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading recommendations...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Recent Activity -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Recent Activity</h5>
+                    <a href="#" class="text-decoration-none small">View All</a>
+                </div>
+                <div class="card-body">
+                    {% if recent_activities %}
+                    <div class="list-group list-group-flush">
+                        {% for activity in recent_activities %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+                            <div class="d-flex align-items-center">
+                                <div class="bg-light rounded-circle p-2 me-3">
+                                    <i class="fas fa-{% if activity.activity_type == 'course_enroll' %}book{% elif activity.activity_type == 'course_complete' %}check{% else %}circle{% endif %} text-primary"></i>
+                                </div>
+                                <div>
+                                    <p class="mb-0">{{ activity.get_activity_type_display }}</p>
+                                    {% if activity.description %}
+                                    <small class="text-muted">{{ activity.description }}</small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <small class="text-muted">{{ activity.created_at|timesince }} ago</small>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted text-center mb-0">No recent activity</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            {% elif user.is_instructor %}
+            <!-- Instructor Dashboard -->
+            
+            <!-- Stats Row -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <div class="stat-icon primary">
+                            <i class="fas fa-book"></i>
+                        </div>
+                        <h3 class="stat-value">{{ my_courses|length }}</h3>
+                        <p class="stat-label">Total Courses</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <div class="stat-icon success">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <h3 class="stat-value">{{ total_students }}</h3>
+                        <p class="stat-label">Total Students</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <div class="stat-icon info">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                        <h3 class="stat-value">$0</h3>
+                        <p class="stat-label">Total Revenue</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- My Courses -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">My Courses</h5>
+                    <a href="{% url 'dashboard:courses' %}" class="btn btn-sm btn-primary">Manage Courses</a>
+                </div>
+                <div class="card-body p-0">
+                    {% if my_courses %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th>Course</th>
+                                    <th>Status</th>
+                                    <th>Students</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for course in my_courses %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="bg-light rounded p-2 me-3">
+                                                <i class="fas fa-book text-primary"></i>
+                                            </div>
+                                            <span class="fw-medium">{{ course.title }}</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{% if course.status == 'published' %}success{% elif course.status == 'draft' %}warning{% else %}secondary{% endif %}">
+                                            {{ course.status|title }}
+                                        </span>
+                                    </td>
+                                    <td>{{ course.enrollment_count }}</td>
+                                    <td>
+                                        <a href="#" class="btn btn-sm btn-outline-primary">Edit</a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-plus-circle fa-3x text-muted mb-3"></i>
+                        <h5>No courses yet</h5>
+                        <p class="text-muted">Create your first course to start teaching.</p>
+                        <a href="#" class="btn btn-primary">Create Course</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            {% else %}
+            <!-- Fallback for users with no role -->
+            <div class="text-center py-5">
+                <i class="fas fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+                <h5>No Dashboard Available</h5>
+                <p class="text-muted">Your account doesn't have the required role to access the dashboard.</p>
+                <a href="{% url 'users:landing' %}" class="btn btn-primary">Go to Home</a>
+            </div>
+            {% endif %}
         </div>
     </main>
 </div>
+{% endblock %}
 
-<!-- Dashboard JavaScript --}
+<!-- Dashboard JavaScript -->
 {% block extra_js %}
 <script>
     // Load dashboard data via API
     async function loadDashboardData() {
         try {
-            const response = await api.request('/dashboard/');
+            const response = await window.api.request('/dashboard/');
             
             // Update stats
             updateStats(response.stats);
@@ -506,96 +664,4 @@
     // Load data when page loads
     document.addEventListener('DOMContentLoaded', loadDashboardData);
 </script>
-{% endblock %}
-        
-        {% elif user.is_instructor %}
-        <!-- Instructor Dashboard -->
-        
-        <!-- Stats Row -->
-        <div class="row g-4 mb-4">
-            <div class="col-md-4">
-                <div class="stat-card">
-                    <div class="stat-icon primary">
-                        <i class="fas fa-book"></i>
-                    </div>
-                    <h3 class="stat-value">{{ my_courses|length }}</h3>
-                    <p class="stat-label">Total Courses</p>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="stat-card">
-                    <div class="stat-icon success">
-                        <i class="fas fa-users"></i>
-                    </div>
-                    <h3 class="stat-value">{{ total_students }}</h3>
-                    <p class="stat-label">Total Students</p>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="stat-card">
-                    <div class="stat-icon info">
-                        <i class="fas fa-dollar-sign"></i>
-                    </div>
-                    <h3 class="stat-value">$0</h3>
-                    <p class="stat-label">Total Revenue</p>
-                </div>
-            </div>
-        </div>
-        
-        <!-- My Courses -->
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-                <h5 class="mb-0">My Courses</h5>
-                <a href="{% url 'dashboard:courses' %}" class="btn btn-sm btn-primary">Manage Courses</a>
-            </div>
-            <div class="card-body p-0">
-                {% if my_courses %}
-                <div class="table-responsive">
-                    <table class="table table-hover mb-0">
-                        <thead class="bg-light">
-                            <tr>
-                                <th>Course</th>
-                                <th>Status</th>
-                                <th>Students</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for course in my_courses %}
-                            <tr>
-                                <td>
-                                    <div class="d-flex align-items-center">
-                                        <div class="bg-light rounded p-2 me-3">
-                                            <i class="fas fa-book text-primary"></i>
-                                        </div>
-                                        <span class="fw-medium">{{ course.title }}</span>
-                                    </div>
-                                </td>
-                                <td>
-                                    <span class="badge bg-{% if course.status == 'published' %}success{% elif course.status == 'draft' %}warning{% else %}secondary{% endif %}">
-                                        {{ course.status|title }}
-                                    </span>
-                                </td>
-                                <td>{{ course.enrollment_count }}</td>
-                                <td>
-                                    <a href="#" class="btn btn-sm btn-outline-primary">Edit</a>
-                                </td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-                {% else %}
-                <div class="text-center py-5">
-                    <i class="fas fa-plus-circle fa-3x text-muted mb-3"></i>
-                    <h5>No courses yet</h5>
-                    <p class="text-muted">Create your first course to start teaching.</p>
-                    <a href="#" class="btn btn-primary">Create Course</a>
-                </div>
-                {% endif %}
-            </div>
-        </div>
-        {% endif %}
-    </main>
-</div>
 {% endblock %}

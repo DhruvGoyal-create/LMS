@@ -18,8 +18,8 @@ class CourseService:
             status='published',
             is_featured=True
         ).select_related('instructor').annotate(
-            avg_rating=Avg('reviews__rating'),
-            review_count=Count('reviews')
+            avg_rating=Avg('enrollments__review__rating'),
+            review_count=Count('enrollments__review')
         )[:limit]
     
     @staticmethod
@@ -28,8 +28,8 @@ class CourseService:
         return Course.objects.filter(
             status='published'
         ).select_related('instructor').annotate(
-            avg_rating=Avg('reviews__rating'),
-            review_count=Count('reviews')
+            avg_rating=Avg('enrollments__review__rating'),
+            review_count=Count('enrollments__review')
         ).order_by('-enrollment_count')[:limit]
     
     @staticmethod
@@ -53,8 +53,8 @@ class CourseService:
             courses = courses.filter(level=level)
         
         return courses.annotate(
-            avg_rating=Avg('reviews__rating'),
-            review_count=Count('reviews')
+            avg_rating=Avg('enrollments__review__rating'),
+            review_count=Count('enrollments__review')
         )
     
     @staticmethod

@@ -11,7 +11,7 @@ from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.views import APIView
 from django_filters.rest_framework import DjangoFilterBackend
 
-from apps.users.models import ActivityLog
+from apps.users.models import ActivityLog, Notification
 from apps.courses.models import Category, Course, Module, Lesson, Enrollment, Review
 from apps.resources.models import Resource, Progress, Announcement
 
@@ -231,16 +231,26 @@ class ResourceViewSet(viewsets.ModelViewSet):
     
     def get_queryset(self):
         user = self.request.user
-        queryset = Resource.objects.filter(is_published=True)
         
+        # Admin: full access to all resources
         if user.is_admin_user:
-            queryset = Resource.objects.all()
-        elif user.is_instructor:
-            queryset = Resource.objects.filter(
-                Q(course__instructor=user) | Q(is_published=True)
-            ).distinct()
+            return Resource.objects.all().select_related('course', 'uploaded_by')
         
-        return queryset.select_related('course', 'uploaded_by')
+        # Instructor: resources for courses they created
+        elif user.is_instructor:
+            return Resource.objects.filter(
+                course__instructor=user
+            ).select_related('course', 'uploaded_by')
+        
+        # Student: only resources from courses they are enrolled in
+        elif user.is_student:
+            return Resource.objects.filter(
+                course__enrollments__student=user,
+                is_published=True
+            ).distinct().select_related('course', 'uploaded_by')
+        
+        # No role or unauthenticated: empty queryset
+        return Resource.objects.none()
     
     def get_permissions(self):
         if self.action in ['create', 'update', 'partial_update', 'destroy']:
@@ -629,19 +639,22 @@ class DashboardDataView(APIView):
     
     def _get_notifications(self, user):
         """Get unread notifications."""
-        notifications = Notification.objects.filter(
-            user=user,
-            is_read=False
-        ).order_by('-created_at')[:5]
-        
-        return [
-            {
-                'id': str(n.id),
-                'type': n.notification_type,
-                'title': n.title,
-                'message': n.message,
-                'is_important': n.is_important,
-                'created_at': n.created_at
-            }
-            for n in notifications
-        ]
+        try:
+            notifications = Notification.objects.filter(
+                user=user,
+                is_read=False
+            ).order_by('-created_at')[:5]
+
+            return [
+                {
+                    'id': str(n.id),
+                    'type': n.notification_type,
+                    'title': n.title,
+                    'message': n.message,
+                    'is_important': n.is_important,
+                    'created_at': n.created_at
+                }
+                for n in notifications
+            ]
+        except Exception:
+            return []

@@ -1,7 +1,8 @@
 /**
- * API Utility Module
- * 
- * Handles all API calls with authentication, error handling, and token refresh.
+ * API client for same-origin LMS requests.
+ *
+ * Uses session cookies (credentials: 'same-origin') + CSRF for browser pages.
+ * JWT helpers (tokens / refresh) remain for programmatic or API-only flows.
  */
 
 class ApiClient {
@@ -13,7 +14,7 @@ class ApiClient {
     }
 
     /**
-     * Get the access token from localStorage
+     * Get the access token from localStorage (optional; not sent automatically)
      */
     getAccessToken() {
         return localStorage.getItem('access_token');
@@ -27,40 +28,32 @@ class ApiClient {
     }
 
     /**
-     * Check if user is authenticated
+     * True if a stored JWT exists (optional API flows). Session-only pages may still be logged in.
      */
     isAuthenticated() {
         return !!this.getAccessToken();
     }
 
     /**
-     * Get headers with authentication
+     * Headers for JSON + CSRF (no Authorization Bearer — DRF uses SessionAuthentication)
      */
-    getHeaders(includeAuth = true) {
+    getHeaders() {
         const headers = { ...this.defaultHeaders };
-        
-        if (includeAuth) {
-            const token = this.getAccessToken();
-            if (token) {
-                headers['Authorization'] = `Bearer ${token}`;
-            }
-        }
-        
-        // Add CSRF token for non-GET requests
+
         const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]')?.value;
         if (csrfToken) {
             headers['X-CSRFToken'] = csrfToken;
         }
-        
+
         return headers;
     }
 
     /**
-     * Refresh the access token
+     * Refresh JWT (optional; not used by default request() path)
      */
     async refreshToken() {
         const refreshToken = this.getRefreshToken();
-        
+
         if (!refreshToken) {
             throw new Error('No refresh token available');
         }
@@ -68,6 +61,7 @@ class ApiClient {
         try {
             const response = await fetch(`${this.baseUrl}/auth/refresh/`, {
                 method: 'POST',
+                credentials: 'same-origin',
                 headers: this.defaultHeaders,
                 body: JSON.stringify({ refresh: refreshToken })
             });
@@ -77,7 +71,6 @@ class ApiClient {
                 localStorage.setItem('access_token', data.access);
                 return data.access;
             } else {
-                // Refresh failed, clear tokens and redirect to login
                 this.clearTokens();
                 window.location.href = '/login/';
                 throw new Error('Token refresh failed');
@@ -90,7 +83,7 @@ class ApiClient {
     }
 
     /**
-     * Clear all stored tokens
+     * Clear stored JWT payload (session logout is separate)
      */
     clearTokens() {
         localStorage.removeItem('access_token');
@@ -99,36 +92,37 @@ class ApiClient {
     }
 
     /**
-     * Make an API request
+     * Make an API request (session cookie + CSRF)
      */
     async request(endpoint, options = {}) {
         const url = `${this.baseUrl}${endpoint}`;
         const includeAuth = options.includeAuth !== false;
-        
+
         const config = {
             ...options,
+            credentials: options.credentials ?? 'same-origin',
             headers: {
-                ...this.getHeaders(includeAuth),
-                ...options.headers,
+                ...this.getHeaders(),
+                ...(options.headers || {}),
             },
         };
 
         try {
-            let response = await fetch(url, config);
+            const response = await fetch(url, config);
 
-            // If unauthorized, try to refresh token
             if (response.status === 401 && includeAuth) {
+                const next = encodeURIComponent(window.location.pathname + window.location.search);
+                window.location.href = '/login/?next=' + next;
+                let errData = {};
                 try {
-                    await this.refreshToken();
-                    // Retry request with new token
-                    config.headers['Authorization'] = `Bearer ${this.getAccessToken()}`;
-                    response = await fetch(url, config);
-                } catch (refreshError) {
-                    throw refreshError;
+                    errData = await response.json();
+                } catch (e) {
+                    /* empty body */
                 }
+                throw new ApiError(errData.detail || 'Unauthorized', 401, errData);
             }
 
-            const data = await response.json();
+            const data = await response.json().catch(() => ({}));
 
             if (!response.ok) {
                 throw new ApiError(
@@ -264,8 +258,13 @@ class ApiError extends Error {
     }
 }
 
-// Create global API client instance
+// Global instance for inline templates and page scripts
 const api = new ApiClient();
+if (typeof window !== 'undefined') {
+    window.api = api;
+    window.ApiClient = ApiClient;
+    window.ApiError = ApiError;
+}
 
 // Export for module systems
 if (typeof module !== 'undefined' && module.exports) {

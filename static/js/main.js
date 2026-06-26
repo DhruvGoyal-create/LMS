@@ -30,76 +30,6 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 
-// API Helper Functions
-const API = {
-    baseURL: '/api/',
-    
-    getToken() {
-        return localStorage.getItem('access_token');
-    },
-    
-    getHeaders() {
-        const headers = {
-            'Content-Type': 'application/json',
-        };
-        
-        const token = this.getToken();
-        if (token) {
-            headers['Authorization'] = `Bearer ${token}`;
-        }
-        
-        // Add CSRF token for non-GET requests
-        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]');
-        if (csrfToken) {
-            headers['X-CSRFToken'] = csrfToken.value;
-        }
-        
-        return headers;
-    },
-    
-    async get(endpoint) {
-        const response = await fetch(this.baseURL + endpoint, {
-            method: 'GET',
-            headers: this.getHeaders(),
-        });
-        return this.handleResponse(response);
-    },
-    
-    async post(endpoint, data) {
-        const response = await fetch(this.baseURL + endpoint, {
-            method: 'POST',
-            headers: this.getHeaders(),
-            body: JSON.stringify(data),
-        });
-        return this.handleResponse(response);
-    },
-    
-    async put(endpoint, data) {
-        const response = await fetch(this.baseURL + endpoint, {
-            method: 'PUT',
-            headers: this.getHeaders(),
-            body: JSON.stringify(data),
-        });
-        return this.handleResponse(response);
-    },
-    
-    async delete(endpoint) {
-        const response = await fetch(this.baseURL + endpoint, {
-            method: 'DELETE',
-            headers: this.getHeaders(),
-        });
-        return this.handleResponse(response);
-    },
-    
-    async handleResponse(response) {
-        if (!response.ok) {
-            const error = await response.json();
-            throw new Error(error.detail || 'An error occurred');
-        }
-        return response.json();
-    },
-};
-
 // Utility Functions
 const Utils = {
     formatDate(dateString) {
@@ -145,6 +75,5 @@ const Utils = {
     },
 };
 
-// Export for use in other scripts
-window.API = API;
+// Export for use in other scripts (API calls use window.api from static/js/api.js)
 window.Utils = Utils;

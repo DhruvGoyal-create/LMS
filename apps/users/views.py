@@ -7,6 +7,7 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib import messages
 from django.urls import reverse_lazy
+from django.utils.http import url_has_allowed_host_and_scheme
 
 
 class StartingPageView(View):
@@ -56,27 +57,67 @@ class LandingPageView(TemplateView):
 class LoginView(View):
     """
     Custom login view.
+
+    Uses Django session auth with standard POST + CSRF token. Supports optional
+    ?next= (and hidden ``next`` on POST) with open-redirect protection.
     """
     template_name = 'users/login.html'
-    
+    redirect_field_name = 'next'
+
+    @staticmethod
+    def get_safe_redirect_url(request, redirect_to):
+        """Return redirect_to only if it is safe (same host / allowed relative URL)."""
+        if not redirect_to:
+            return ''
+        if url_has_allowed_host_and_scheme(
+            url=redirect_to,
+            allowed_hosts={request.get_host()},
+            require_https=request.is_secure(),
+        ):
+            return redirect_to
+        return ''
+
     def get(self, request):
         if request.user.is_authenticated:
+            redirect_to = request.GET.get(self.redirect_field_name, '')
+            safe = self.get_safe_redirect_url(request, redirect_to)
+            if safe:
+                return redirect(safe)
             return redirect('dashboard:home')
-        return render(request, self.template_name)
-    
+
+        redirect_to = request.GET.get(self.redirect_field_name, '')
+        safe_next = self.get_safe_redirect_url(request, redirect_to)
+        return render(
+            request,
+            self.template_name,
+            {self.redirect_field_name: safe_next},
+        )
+
     def post(self, request):
         email = request.POST.get('email')
         password = request.POST.get('password')
-        
+        # POST body takes precedence (hidden field); GET fallback for compatibility
+        redirect_to = request.POST.get(
+            self.redirect_field_name,
+            request.GET.get(self.redirect_field_name, ''),
+        )
+        safe_next = self.get_safe_redirect_url(request, redirect_to)
+
         user = authenticate(request, email=email, password=password)
-        
+
         if user is not None:
             login(request, user)
             messages.success(request, f'Welcome back, {user.first_name}!')
+            if safe_next:
+                return redirect(safe_next)
             return redirect('dashboard:home')
-        else:
-            messages.error(request, 'Invalid email or password.')
-            return render(request, self.template_name)
+
+        messages.error(request, 'Invalid email or password.')
+        return render(
+            request,
+            self.template_name,
+            {self.redirect_field_name: safe_next},
+        )
 
 
 class RegisterView(View):

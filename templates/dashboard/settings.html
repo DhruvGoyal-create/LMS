@@ -53,6 +53,7 @@
                 </div>
                 <div class="card-body">
                     <form id="passwordForm">
+                        {% csrf_token %}
                         <div class="mb-3">
                             <label for="currentPassword" class="form-label">Current Password</label>
                             <input type="password" class="form-control" id="currentPassword" required>
@@ -123,27 +124,16 @@ document.getElementById('passwordForm').addEventListener('submit', async functio
     };
     
     try {
-        const token = localStorage.getItem('access_token');
-        const response = await fetch('/api/auth/change-password/', {
+        await window.api.request('/auth/change-password/', {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`
-            },
-            body: JSON.stringify(formData)
+            body: JSON.stringify(formData),
         });
-        
-        const data = await response.json();
-        
-        if (response.ok) {
-            alert('Password changed successfully!');
-            document.getElementById('passwordForm').reset();
-        } else {
-            alert('Error: ' + JSON.stringify(data));
-        }
+        alert('Password changed successfully!');
+        document.getElementById('passwordForm').reset();
     } catch (error) {
         console.error('Error:', error);
-        alert('An error occurred. Please try again.');
+        const msg = error.message || (error.data && JSON.stringify(error.data)) || 'An error occurred. Please try again.';
+        alert('Error: ' + msg);
     }
 });
 </script>
